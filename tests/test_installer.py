@@ -172,6 +172,9 @@ finish: subiquity/Late/run: Command returned non-zero exit status 1.
         self.assertNotIn("apt features", text)
         later = log + "install: missing file\n"
         self.assertIn("install: missing file", self.draw(("step", "2"), ("failed",), log=later))
+        event = " subiquity/Error/run/command_0: sh /cdrom/t3os/screen.sh failed\n"
+        mixed = log.replace("Exit code: 1", event + "Exit code: 1")
+        self.assertIn("udevadm settle failed (exit 1)", self.draw(("step", "2"), ("failed",), log=mixed))
         for other in (log.replace("Exit code: 1", "Exit code: 0"), log.replace("settle", "other")):
             self.assertIn("Failed to configure apt features", self.draw(("step", "2"), ("failed",), log=other))
 

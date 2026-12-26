@@ -130,8 +130,8 @@ failed)
   # shellcheck disable=SC2046 # one -t for each part of the installer
   reason=$({ [ -n "${LOG:-}" ] && cat "$LOG" || journalctl -b -o cat $(journalctl -b -F SYSLOG_IDENTIFIER |
     sed -nE 's/^((subiquity_echo|subiquity_event|subiquity_log|curtin_log)\..*)/-t \1/p'); } 2>/dev/null |
-    sed -E -e '/^ +subiquity\//d; s|^subiquity/[^ ]*||' \
-      -e "/^ *Command: \['udevadm', 'settle'\]$/ { n; s/^ *Exit code: ([1-9][0-9]*)$/udevadm settle failed (exit \1)/; }" |
+    sed -E '/^ +subiquity\//d; s|^subiquity/[^ ]*||' |
+    sed -E "/^ *Command: \['udevadm', 'settle'\]$/ { n; s/^ *Exit code: ([1-9][0-9]*)$/udevadm settle failed (exit \1)/; }" |
     grep -vE "^ *(\+|start:|finish:|running |raise |Command: |Exit code|Reason: |Stdout: |mdadm: |An error occurred)" |
     grep -vE "returned non-zero|Command execution failure|Unexpected error while running|Stderr: *('')?$|^ *Traceback|before retry|dmesg\(1\)" |
     grep -iE 'error|fail|cannot|can.t|unable|not |no such|no space|denied|missing|invalid' | tail -n 1 |
