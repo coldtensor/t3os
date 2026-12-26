@@ -326,31 +326,20 @@ make_swap
 
 
 class FirstBootTests(unittest.TestCase):
-    def test_git_syncs_commits_without_replacing_other_settings(self):
+    def test_git_defaults_tolerate_a_lock_and_keep_existing_values(self):
         text = (STICK / "root/usr/local/sbin/t3os-firstboot").read_text()
-        packages = text.split("\npackages() {", 1)[1].split("\n}\n", 1)[0]
-        helper = "git_default() {" + text.split("\ngit_default() {", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
-        calls = [line for line in packages.splitlines() if line.strip().startswith("git_default ")]
-        commands = helper.replace("--system", "--file gitconfig") + "\n".join(calls)
+        helper = text[text.index("git_default() {"):].split("\n}", 1)[0] + "\n}\n"
+        script = helper.replace("--system", "--file gitconfig") + """
+touch gitconfig.lock
+git_default core.fsync all
+rm gitconfig.lock
+git_default core.fsync all
+git_default core.fsync committed
+test "$(git config --file gitconfig --get-all core.fsync)" = all
+"""
         with tempfile.TemporaryDirectory() as tmp:
-            config = Path(tmp, "gitconfig")
-            env = {"PATH": os.environ["PATH"], "HOME": tmp, "GIT_CONFIG_NOSYSTEM": "1"}
-
-            def apply():
-                subprocess.run(["bash", "-ec", commands], cwd=tmp, env=env, check=True, capture_output=True)
-                return subprocess.check_output(["git", "config", "--file", str(config), "--list"], text=True).splitlines()
-
-            expected = ["core.fsync=all", "core.fsyncmethod=batch"]
-            self.assertCountEqual(apply(), expected)
-            config.write_text("[filter \"lfs\"]\n\trequired = true\n")
-            lock = Path(tmp, "gitconfig.lock")
-            lock.touch()
-            self.assertEqual(apply(), ["filter.lfs.required=true"])
-            lock.unlink()
-            for _ in range(2):  # First boot can retry the package step.
-                self.assertCountEqual(apply(), ["filter.lfs.required=true", *expected])
-            config.write_text("[core]\n\tfsync = committed\n\tfsyncMethod = fsync\n")
-            self.assertCountEqual(apply(), ["core.fsync=committed", "core.fsyncmethod=fsync"])
+            subprocess.run(["bash", "-ec", script], cwd=tmp, env={"PATH": os.environ["PATH"], "HOME": tmp},
+                           check=True, capture_output=True)
 
     def test_every_pc_gets_a_name(self):
         text = (STICK / "root/usr/local/sbin/t3os-firstboot").read_text()

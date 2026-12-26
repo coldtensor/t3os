@@ -142,12 +142,6 @@ line with `FAIL`. Some lines with `WARN`
 First read [Known catches](../README.md#known-catches), or give that link to your
 agent. It has the problems with hardware, the kernel, Tailscale and T3 Connect.
 
-**Git lost a commit after a crash.** New installs ask Git to sync changes to
-disk. This slows down some operations and reduces the risk of losing commits.
-The branch can still be behind, and `git commit -a` or `git commit <file>`
-can leave an empty index. Before committing again, ask your agent to check
-for missing commits and stale locks. Push work you want to keep.
-
 **The screen says `dev tools incomplete` or `incomplete, ... failed`.** A website was
 blocked or down. The rest is installed. This runs the failed steps again. It restarts the
 PC at the end, so let your agents finish first:
@@ -201,6 +195,11 @@ service again:
 ```sh
 ssh t3os systemctl --user restart t3os-spaced
 ```
+
+**Git lost a commit after a crash.** New installs sync more Git data to disk.
+The branch can still lag, and `git commit -a` or `git commit <file>` can leave an
+empty index. Ask your agent to check for missing commits and stale locks before
+committing again.
 
 ## Change the name of the PC
 
