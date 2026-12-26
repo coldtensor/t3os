@@ -163,6 +163,18 @@ finish: subiquity/Late/run: Command returned non-zero exit status 1.
             self.assertNotIn("Nothing was erased", text)
             self.assertIn("Treat its old data as gone.", " ".join(text.split()))
 
+    def test_a_failed_udev_wait_is_visible_after_a_long_apt_config(self):
+        log = ("Failed to configure apt features '" + "x" * 320 + "'\n"
+               "curtin.util.ProcessExecutionError: Unexpected error while running command.\n"
+               "Command: ['udevadm', 'settle']\nExit code: 1\nReason: -\nStdout: ''\nStderr: ''\n")
+        text = self.draw(("step", "2"), ("failed",), log=log)
+        self.assertIn("udevadm settle failed (exit 1)", text)
+        self.assertNotIn("apt features", text)
+        later = log + "install: missing file\n"
+        self.assertIn("install: missing file", self.draw(("step", "2"), ("failed",), log=later))
+        for other in (log.replace("Exit code: 1", "Exit code: 0"), log.replace("settle", "other")):
+            self.assertIn("Failed to configure apt features", self.draw(("step", "2"), ("failed",), log=other))
+
     def test_a_failure_shows_an_error_that_is_only_in_the_events(self):
         events = """subiquity/Install/install:
  subiquity/Install/install/curtin_install: installing missing packages
