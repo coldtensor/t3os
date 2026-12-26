@@ -126,6 +126,12 @@ tailscale_join() {
   systemctl start --no-block t3os-tailscale.service
 }
 
+# Git LFS already uses /etc/gitconfig. Keep existing settings, and don't
+# block first boot if a power cut left that file locked.
+git_default() {
+  git config --system --get "$1" >/dev/null || git config --system "$1" "$2" || echo "t3os: could not set $1"
+}
+
 # After an install with the package layer (stick/layer.sh), most of this is there already, and
 # apt gets only what is newer.
 packages() {
@@ -137,6 +143,10 @@ packages() {
   "${apt[@]}" install "${base_packages[@]}"
   "${apt[@]}" install "$kernel_package"
   ln -sf /usr/bin/fdfind /usr/local/bin/fd
+  # A crash on XFS can leave Git's index and branch empty. Sync what Git
+  # can, batching loose objects. git commit -a can still lose the index.
+  git_default core.fsync all
+  git_default core.fsyncMethod batch
 }
 
 # A PATH and a user manager for the login user. The steps after this need both.

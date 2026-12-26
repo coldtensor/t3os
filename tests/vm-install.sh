@@ -191,6 +191,11 @@ box 'set -e
   cp --reflink=always ~/.t3/userdata/settings.json ~/.t3/runtime/probe
   rm ~/.cache/probe ~/Code/probe ~/Code/probe2 ~/.t3/worktrees/probe ~/.t3/runtime/probe' || fail "wrong storage layout"
 
+echo "== Git"
+box 'test "$(git config --system core.fsync)" = all &&
+  test "$(git config --system core.fsyncMethod)" = batch &&
+  git config --system --get filter.lfs.process' || fail "missing Git sync or LFS settings"
+
 echo "== groups"
 # Agents get the groups of the user manager that runs T3 Code.
 box 'gid=$(getent group kvm | cut -d: -f3)
