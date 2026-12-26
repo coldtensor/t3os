@@ -336,6 +336,10 @@ rm gitconfig.lock
 git_default core.fsync all
 git_default core.fsync committed
 test "$(git config --file gitconfig --get-all core.fsync)" = all
+git config --file included core.fsyncMethod fsync
+git config --file gitconfig include.path included
+git_default core.fsyncMethod batch
+test "$(git config --file gitconfig --includes --get-all core.fsyncMethod)" = fsync
 """
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(["bash", "-ec", script], cwd=tmp, env={"PATH": os.environ["PATH"], "HOME": tmp},

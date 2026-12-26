@@ -201,6 +201,15 @@ The branch can still lag, and `git commit -a` or `git commit <file>` can leave a
 empty index. Ask your agent to check for missing commits and stale locks before
 committing again.
 
+**Fetching many Git branches is slow.** The same disk syncs cause this. To go back to
+Git's defaults and lose the extra crash protection, run these on the PC. They remove
+only the values that t3os sets:
+
+```sh
+sudo git config --system --fixed-value --unset core.fsync all
+sudo git config --system --fixed-value --unset core.fsyncMethod batch
+```
+
 ## Change the name of the PC
 
 Run this on the PC. SSH over Tailscale stops for a moment.

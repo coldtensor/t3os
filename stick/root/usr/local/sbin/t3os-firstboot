@@ -129,7 +129,7 @@ tailscale_join() {
 # Git LFS already uses /etc/gitconfig. Keep existing settings, and don't
 # block first boot if a power cut left that file locked.
 git_default() {
-  git config --system --get "$1" >/dev/null || git config --system "$1" "$2" || echo "t3os: could not set $1"
+  git config --system --includes --get "$1" >/dev/null || git config --system "$1" "$2" || echo "t3os: could not set $1"
 }
 
 # After an install with the package layer (stick/layer.sh), most of this is there already, and
